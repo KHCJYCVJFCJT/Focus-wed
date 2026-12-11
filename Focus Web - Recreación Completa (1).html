@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>FOCUS — Diseño Web & E-Commerce</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      background-color: #060606;
+      color: #ffffff;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Escenario 3D envolvente tipo escaparate */
+    .coverflow-stage {
+      perspective: 820px;
+      transform-style: preserve-3d;
+    }
+
+    .coverflow-item {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      backface-visibility: hidden;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.6s ease;
+      will-change: transform, opacity;
+      user-select: none;
+    }
+
+    /* Suelo 3D iluminado */
+    .stage-floor {
+      position: absolute;
+      bottom: -24px;
+      left: 50%;
+      width: 100%;
+      max-width: 960px;
+      height: 120px;
+      transform: translateX(-50%) rotateX(78deg);
+      background: radial-gradient(ellipse at center, rgba(255,255,255,0.18) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    /* Brillo sutil en botones */
+    @keyframes shimmerSweep {
+      0% { transform: translateX(-130%) skewX(-20deg); }
+      100% { transform: translateX(230%) skewX(-20deg); }
+    }
+
+    .btn-shimmer {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-shimmer::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 40%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+      animation: shimmerSweep 4s infinite;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-white selection:text-black">
+
+  <!-- 1. NAVBAR SUPERIOR -->
+  <header class="sticky top-0 z-40 bg-[#060606]/90 backdrop-blur-md border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between">
+      <a href="#" class="text-lg sm:text-2xl font-black italic uppercase tracking-tighter text-white">
+        FOCUS
+      </a>
+
+      <nav class="hidden md:flex items-center gap-7 text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-400">
+        <a href="#servicios" class="hover:text-white transition-colors">Carrusel 3D</a>
+        <a href="#modelos-showcase" class="hover:text-white transition-colors">Modelos Web</a>
+        <a href="#reservas" class="hover:text-white transition-colors">Reservas</a>
+        <a href="#cotizar" class="hover:text-white transition-colors">Paquetes</a>
+        <a href="#por-que" class="hover:text-white transition-colors">Por qué elegirnos</a>
+      </nav>
+
+      <div class="flex items-center gap-3">
+        <a href="https://wa.me/584146269759?text=Hola%20FOCUS%2C%20quiero%20contactar%20con%20ustedes" target="_blank" rel="noopener noreferrer" class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-400 hover:text-emerald-300 transition">
+          <span>●</span> Contacto directo
+        </a>
+        <button type="button" onclick="openQuoteModal()" class="btn-shimmer px-3.5 sm:px-4 py-2 rounded-full bg-white text-black text-[11px] font-extrabold uppercase tracking-wider active:scale-95 transition cursor-pointer">
+          Cotizar mi web
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 2. HERO CARRUSEL 3D PANORÁMICO -->
+  <section id="servicios" class="relative pt-8 pb-12 sm:pt-12 sm:pb-16 px-4 sm:px-6 lg:px-8 overflow-hidden">
+    <div class="max-w-6xl mx-auto">
+      <div class="text-center max-w-2xl mx-auto mb-6 sm:mb-8">
+        <span class="inline-block text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.22em] text-zinc-400 bg-white/5 border border-white/10 px-3.5 py-1 rounded-full">
+          PORTAFOLIO INTERACTIVO 3D
+        </span>
+        <h1 class="mt-3 text-2xl sm:text-5xl font-black tracking-tight text-white">
+          Diseños creados para vender
+        </h1>
+        <p class="mt-2 text-xs sm:text-sm text-zinc-400">
+          Desliza o usa los botones para explorar cada estilo de página web.
+        </p>
+      </div>
+
+      <!-- Escenario 3D Principal -->
+      <div id="hero-coverflow" class="coverflow-stage relative w-full h-[250px] sm:h-[330px] md:h-[370px] flex items-center justify-center"></div>
+
+      <!-- Controles Anterior / Puntos / Siguiente -->
+      <div class="mt-6 flex flex-col items-center gap-4">
+        <div id="hero-dots" class="flex items-center gap-2"></div>
+        <div class="flex items-center gap-3">
+          <button type="button" onclick="changeHeroSlide(-1)" class="px-5 py-2.5 rounded-xl bg-white/10 active:bg-white active:text-black hover:bg-white hover:text-black border border-white/15 text-xs sm:text-sm font-bold text-white transition cursor-pointer">
+            ← Anterior
+          </button>
+          <button type="button" onclick="changeHeroSlide(1)" class="px-5 py-2.5 rounded-xl bg-white/10 active:bg-white active:text-black hover:bg-white hover:text-black border border-white/15 text-xs sm:text-sm font-bold text-white transition cursor-pointer">
+            Siguiente →
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2B. DETALLE INDIVIDUAL DE CADA MODELO DEL CARRUSEL -->
+  <section id="modelos-showcase" class="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 border-t border-white/10">
+    <div class="max-w-6xl mx-auto">
+      <div class="text-center max-w-2xl mx-auto mb-6">
+        <span class="text-[11px] font-bold uppercase tracking-[0.2em] text-zinc-400">
+          EXPLORA CADA ESTRUCTURA
+        </span>
+        <h2 class="mt-2 text-2xl sm:text-4xl font-black tracking-tight text-white">
+          Un modelo especializado para cada negocio
+        </h2>
+      </div>
+
+      <!-- Pestañas de acceso rápido -->
+      <div id="model-tabs" class="flex flex-wrap items-center justify-center gap-2 mb-8"></div>
+
+      <!-- Fichas individuales generadas por JS -->
+      <div id="models-breakdown-list" class="space-y-6"></div>
+    </div>
+  </section>
+
+  <!-- 3. MÓDULO INTERACTIVO DE RESERVAS -->
+  <section id="reservas" class="py-14 sm:py-20 px-4 sm:px-6 lg:px-8 border-t border-white/10 bg-[#080808]">
+    <div class="max-w-5xl mx-auto">
+      <div class="text-center max-w-2xl mx-auto mb-10">
+        <span class="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-emerald-400 bg-emerald-500/10 border border-emerald-400/20 px-3.5 py-1 rounded-full">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+          AGENDA EN LÍNEA
+        </span>
+        <h2 class="mt-3 text-2xl sm:text-4xl font-black tracking-tight text-white">
+          Reserva tu sesión estratégica 1 a 1
+        </h2>
+        <p class="mt-2 text-xs sm:text-sm text-zinc-400">
+          Elige el motivo, selecciona el día y la hora que prefieras y asegura tu cupo con el equipo de FOCUS.
+        </p>
+      </div>
+
+      <div class="bg-[#111111] border border-white/10 rounded-3xl p-5 sm:p-8 shadow-2xl">
+        <form id="booking-form" onsubmit="submitBooking(event)" class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8">
+          <div class="lg:col-span-7 space-y-5">
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-zinc-400 mb-2.5">
+                1. Tipo de sesión
+              </label>
+              <div id="booking-types" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <button type="button" onclick="selectBookingType(this, 'Consultoría Web (30 min)')" class="booking-type-btn p-3 rounded-xl border border-white bg-white text-black text-left transition cursor-pointer">
+                  <div class="text-xs font-extrabold">Consultoría Web</div>
+                  <div class="text-[11px] opacity-75 mt-0.5">30 min • Gratis</div>
+                </button>
+                <button type="button" onclick="selectBookingType(this, 'Diseño E-Commerce (45 min)')" class="booking-type-btn p-3 rounded-xl border border-white/15 bg-black/60 text-zinc-300 text-left transition cursor-pointer">
+                  <div class="text-xs font-extrabold">Tienda Online</div>
+                  <div class="text-[11px] text-zinc-400 mt-0.5">45 min • Demo</div>
+                </button>
+                <button type="button" onclick="selectBookingType(this, 'Rediseño & Escala (45 min)')" class="booking-type-btn p-3 rounded-xl border border-white/15 bg-black/60 text-zinc-300 text-left transition cursor-pointer">
+                  <div class="text-xs font-extrabold">Rediseño Pro</div>
+                  <div class="text-[11px] text-zinc-400 mt-0.5">45 min • Auditoría</div>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-zinc-400 mb-2.5">
+                2. Selecciona una fecha
+              </label>
+              <div id="booking-days" class="grid grid-cols-3 sm:grid-cols-5 gap-2"></div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-zinc-400 mb-2.5">
+                3. Horarios disponibles
+              </label>
+              <div id="booking-slots" class="grid grid-cols-3 sm:grid-cols-4 gap-2"></div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 bg-black/70 border border-white/10 rounded-2xl p-5 flex flex-col justify-between space-y-4">
+            <div class="space-y-3.5">
+              <div class="pb-3 border-b border-white/10">
+                <span class="text-[10px] font-bold uppercase tracking-widest text-zinc-500">Resumen de tu reserva</span>
+                <p id="booking-summary-text" class="text-sm font-bold text-white mt-1">
+                  Consultoría Web (30 min) • Mañana • 10:00 AM
+                </p>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-zinc-300 mb-1">Tu nombre</label>
+                <input id="booking-name" type="text" required placeholder="Ej. Carlos Méndez" class="w-full px-3.5 py-2.5 rounded-xl bg-[#141414] border border-white/15 text-sm text-white focus:outline-none focus:border-white">
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-zinc-300 mb-1">WhatsApp o Correo</label>
+                <input id="booking-contact" type="text" required placeholder="+58 412 000 0000" class="w-full px-3.5 py-2.5 rounded-xl bg-[#141414] border border-white/15 text-sm text-white focus:outline-none focus:border-white">
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-zinc-300 mb-1">Nota opcional</label>
+                <input id="booking-note" type="text" placeholder="Ej. Quiero una web estilo VAULT" class="w-full px-3.5 py-2.5 rounded-xl bg-[#141414] border border-white/15 text-sm text-white focus:outline-none focus:border-white">
+              </div>
+            </div>
+
+            <button type="submit" class="w-full btn-shimmer py-3.5 rounded-xl bg-white text-black text-xs sm:text-sm font-extrabold uppercase tracking-wider active:scale-95 transition cursor-pointer">
+              Confirmar reserva →
+            </button>
+          </div>
+        </form>
+
+        <div id="booking-confirmed" class="hidden text-center py-8 space-y-3">
+          <div class="w-14 h-14 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-400 flex items-center justify-center mx-auto text-2xl font-black">
+            ✓
+          </div>
+          <h3 class="text-xl font-black text-white">¡Reserva registrada!</h3>
+          <p id="booking-confirmed-details" class="text-xs sm:text-sm text-zinc-400 max-w-md mx-auto"></p>
+          <div class="pt-2 flex flex-wrap justify-center gap-2.5">
+            <a id="booking-whatsapp-link" href="https://wa.me/584146269759" target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 rounded-xl bg-emerald-500 text-black text-xs font-extrabold uppercase tracking-wider hover:bg-emerald-400 transition">
+              Confirmar por WhatsApp
+            </a>
+            <button type="button" onclick="resetBookingForm()" class="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold uppercase tracking-wider text-white cursor-pointer">
+              Hacer otra reserva
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. SECCIÓN DIVIDIDA: HAZ CRECER TU NEGOCIO -->
+  <section class="py-12 sm:py-16 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8 items-center bg-[#101010] border border-white/10 rounded-3xl p-5 sm:p-10">
+      <div class="relative rounded-2xl overflow-hidden h-[230px] sm:h-[320px]">
+        <img
+          src="https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=crop&w=800&q=75"
+          onerror="this.src='https://placehold.co/800x600/18181b/ffffff?text=BARBLOB+STUDIO'"
+          alt="Barblob El arte del corte"
+          loading="lazy"
+          class="w-full h-full object-cover"
+        >
+        <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent flex flex-col justify-end p-5">
+          <span class="text-2xl sm:text-3xl font-black uppercase text-white">BARBLOB</span>
+          <span class="text-xs italic text-zinc-300">El arte del corte</span>
+        </div>
+      </div>
+
+      <div class="space-y-4">
+        <span class="inline-block text-[11px] font-bold uppercase tracking-[0.18em] text-zinc-400 bg-white/5 border border-white/10 px-3 py-1 rounded-full">
+          EXPERTO EN DISEÑO WEB • SHOPIFY
+        </span>
+        <h3 class="text-2xl sm:text-4xl font-black uppercase tracking-tight text-white">
+          HAZ CRECER TU NEGOCIO
+        </h3>
+        <p class="text-sm text-zinc-400 leading-relaxed">
+          Tus metas son más que un sueño y un objetivo, creamos lo que buscas, convertimos lo que necesitas en una tienda lista para escalar.
+        </p>
+        <div class="pt-1">
+          <button type="button" onclick="openQuoteModal()" class="btn-shimmer px-6 py-3 rounded-xl bg-white text-black text-xs sm:text-sm font-extrabold uppercase tracking-wider active:scale-95 cursor-pointer">
+            Comprar ahora →
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. TIPOGRAFÍA GIGANTE -->
+  <section class="py-14 sm:py-20 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      <div class="lg:col-span-7">
+        <h2 class="text-4xl sm:text-6xl font-black uppercase tracking-tighter leading-[0.95] text-white">
+          LLEVA<br>
+          TU<br>
+          <span class="text-zinc-500">EMPRESA</span><br>
+          AL<br>
+          SIGUIENTE<br>
+          NIVEL
+        </h2>
+      </div>
+      <div class="lg:col-span-5">
+        <div class="relative rounded-3xl overflow-hidden border border-white/15 h-[280px] sm:h-[380px]">
+          <img
+            src="https://images.unsplash.com/photo-1497215728101-856f4ea42174?auto=format&fit=crop&w=800&q=75"
+            onerror="this.src='https://placehold.co/800x900/18181b/ffffff?text=FOCUS+STUDIO'"
+            alt="Espacio ejecutivo moderno"
+            loading="lazy"
+            class="w-full h-full object-cover"
+          >
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. SEGUNDO CARRUSEL 3D DE PAQUETES WEB -->
+  <section id="cotizar" class="bg-[#f4f4f5] text-zinc-900 py-14 sm:py-20 px-4 sm:px-6 lg:px-8 rounded-t-[2rem] overflow-hidden">
+    <div class="max-w-6xl mx-auto">
+      <div class="text-center max-w-2xl mx-auto mb-8">
+        <span class="text-xs font-bold uppercase tracking-[0.2em] text-zinc-500">
+          SOLUCIONES A MEDIDA
+        </span>
+        <h2 class="mt-2 text-2xl sm:text-4xl font-black tracking-tight text-zinc-950">
+          Elige el tipo de web para tu marca
+        </h2>
+      </div>
+
+      <!-- Escenario 3D del segundo carrusel -->
+      <div id="pkg-coverflow" class="coverflow-stage relative w-full h-[260px] sm:h-[350px] md:h-[380px] flex items-center justify-center"></div>
+
+      <!-- Botones Anterior / Siguiente -->
+      <div class="mt-6 flex items-center justify-center gap-3">
+        <button type="button" onclick="changePackage(-1)" class="px-5 py-2.5 rounded-xl bg-white active:bg-zinc-950 active:text-white hover:bg-zinc-950 hover:text-white border border-zinc-300 text-zinc-900 text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer">
+          ← Anterior
+        </button>
+        <button type="button" onclick="changePackage(1)" class="px-5 py-2.5 rounded-xl bg-white active:bg-zinc-950 active:text-white hover:bg-zinc-950 hover:text-white border border-zinc-300 text-zinc-900 text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer">
+          Siguiente →
+        </button>
+      </div>
+
+      <!-- Detalle sincronizado del paquete activo -->
+      <div id="pkg-detail-card" class="mt-6 max-w-4xl mx-auto bg-white rounded-3xl p-5 sm:p-8 shadow-lg border border-zinc-200 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div class="flex-1">
+          <div class="flex items-center gap-3">
+            <span id="pkg-badge" class="text-[11px] font-bold uppercase tracking-wider bg-zinc-900 text-white px-3 py-1 rounded-full">
+              CORPORATIVO
+            </span>
+            <span id="pkg-counter" class="text-xs font-semibold text-zinc-400">1 / 5</span>
+          </div>
+          <h3 id="pkg-title" class="mt-2.5 text-xl sm:text-3xl font-extrabold text-zinc-950">
+            Página Empresarial
+          </h3>
+          <p id="pkg-desc" class="mt-1 text-sm text-zinc-600">
+            Imagen profesional real para transmitir autoridad y cerrar más clientes.
+          </p>
+          <ul id="pkg-features" class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm text-zinc-800 font-medium"></ul>
+        </div>
+
+        <button type="button" onclick="openQuoteModal()" class="w-full md:w-auto btn-shimmer px-6 py-3.5 rounded-xl bg-zinc-950 text-white text-xs sm:text-sm font-bold uppercase tracking-wider active:scale-95 cursor-pointer">
+          Solicitar esta página web
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. TARJETAS DE BENEFICIOS -->
+  <section id="por-que" class="bg-[#f4f4f5] text-zinc-900 pb-16 sm:pb-24 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-6xl mx-auto">
+      <div class="text-center max-w-2xl mx-auto mb-10">
+        <h2 class="text-2xl sm:text-4xl font-black tracking-tight text-zinc-950">
+          ¿Por qué nuestros clientes nos contratan?
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+        <div class="bg-white rounded-2xl p-6 border border-zinc-200 shadow-sm">
+          <h3 class="text-base sm:text-lg font-extrabold text-zinc-950">Diseños que venden sin esfuerzo</h3>
+          <p class="mt-2 text-xs sm:text-sm text-zinc-600 leading-relaxed">
+            No solo hacemos que tu web se vea bien... la hacemos funcionar como una máquina automática de ventas 24/7.
+          </p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-6 border border-zinc-200 shadow-sm">
+          <h3 class="text-base sm:text-lg font-extrabold text-zinc-950">Conexión emocional inmediata</h3>
+          <p class="mt-2 text-xs sm:text-sm text-zinc-600 leading-relaxed">
+            Tu cliente no quiere pensar, quiere sentir confianza. Usamos psicología visual para que elija comprarte a ti.
+          </p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-6 border border-zinc-200 shadow-sm">
+          <h3 class="text-base sm:text-lg font-extrabold text-zinc-950">Experiencia adaptada a tu nicho</h3>
+          <p class="mt-2 text-xs sm:text-sm text-zinc-600 leading-relaxed">
+            No es lo mismo vender ropa que vender tenis o electrónica. Cada diseño está hecho especialmente para tu negocio.
+          </p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-6 border border-zinc-200 shadow-sm">
+          <h3 class="text-base sm:text-lg font-extrabold text-zinc-950">Tu marca se siente premium</h3>
+          <p class="mt-2 text-xs sm:text-sm text-zinc-600 leading-relaxed">
+            Que el cliente perciba calidad antes de leer una sola palabra. Esto aumenta tu valor automáticamente.
+          </p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-6 border border-zinc-200 shadow-sm">
+          <h3 class="text-base sm:text-lg font-extrabold text-zinc-950">Hecho para vender desde el día 1</h3>
+          <p class="mt-2 text-xs sm:text-sm text-zinc-600 leading-relaxed">
+            No necesitas aprender nada. Tu página llega lista para recibir tráfico, clientes y pedidos.
+          </p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-6 border border-zinc-200 shadow-sm">
+          <h3 class="text-base sm:text-lg font-extrabold text-zinc-950">Carga rápida y 100% móvil</h3>
+          <p class="mt-2 text-xs sm:text-sm text-zinc-600 leading-relaxed">
+            Más del 80% de tus visitas entran desde el celular. Optimizamos cada sección para navegar sin fricción.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. FOOTER -->
+  <footer class="bg-[#060606] text-zinc-400 py-12 px-4 sm:px-6 lg:px-8 border-t border-white/10">
+    <div class="max-w-6xl mx-auto">
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+        <div>
+          <span class="text-xl font-black italic uppercase tracking-tighter text-white">FOCUS</span>
+          <p class="text-xs text-zinc-500 mt-1">Diseño web estratégico & tiendas online de alto impacto.</p>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-2.5">
+          <a href="https://wa.me/584146269759?text=Hola%20FOCUS%2C%20quisiera%20más%20información" target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 rounded-full bg-emerald-500 text-black text-xs font-extrabold uppercase tracking-wider hover:bg-emerald-400 transition">
+            Contacto Directo
+          </a>
+          <button type="button" onclick="openQuoteModal()" class="px-5 py-2.5 rounded-full bg-white text-black text-xs font-bold uppercase tracking-wider cursor-pointer">
+            Cotizar mi web
+          </button>
+        </div>
+      </div>
+
+      <!-- Créditos oficiales de desarrollo y dirección -->
+      <div class="mt-8 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-zinc-500 text-center sm:text-left">
+        <p>
+          Hecho por <span class="font-bold text-zinc-300">Morillo Tech System</span>
+        </p>
+        <p>
+          Desarrollado por <span class="font-bold text-zinc-300">Kleber Morillo</span> — CEO &amp; Fundador
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- BOTÓN FLOTANTE WHATSAPP DIRECTO (SIN MOSTRAR EL NÚMERO) -->
+  <a href="https://wa.me/584146269759?text=Hola%20FOCUS%2C%20quiero%20informaci%C3%B3n%20para%20crear%20mi%20p%C3%A1gina%20web" target="_blank" rel="noopener noreferrer" aria-label="Chat directo con FOCUS" class="fixed bottom-5 right-5 z-40 flex items-center gap-2 px-4 py-3 rounded-full bg-emerald-500 text-black font-extrabold text-xs shadow-2xl hover:bg-emerald-400 active:scale-95 transition">
+    <span class="w-2 h-2 rounded-full bg-black animate-ping"></span>
+    <span>Chat Directo</span>
+  </a>
+
+  <!-- MODAL DE COTIZACIÓN -->
+  <div id="quote-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4">
+    <div class="bg-[#121212] border border-white/15 rounded-2xl max-w-md w-full p-6 text-white relative">
+      <button type="button" onclick="closeQuoteModal()" aria-label="Cerrar" class="absolute top-4 right-4 text-zinc-400 hover:text-white p-1.5 cursor-pointer">✕</button>
+      <span class="text-[11px] font-bold uppercase tracking-widest text-zinc-400">Cotización rápida</span>
+      <h3 class="text-xl font-extrabold mt-1">Crea tu web con FOCUS</h3>
+
+      <form id="quote-form" onsubmit="submitQuote(event)" class="mt-4 space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-zinc-300 mb-1">Nombre o Marca</label>
+          <input id="quote-brand-input" type="text" required placeholder="Ej. Mi Marca Studio" class="w-full px-3.5 py-2.5 rounded-xl bg-black border border-white/15 text-sm text-white">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-zinc-300 mb-1">Modelo o paquete</label>
+          <select id="modal-pkg-select" class="w-full px-3.5 py-2.5 rounded-xl bg-black border border-white/15 text-sm text-white">
+            <option value="Página Empresarial">Página Empresarial</option>
+            <option value="Web de Reservas & Citas">Web de Reservas & Citas</option>
+            <option value="Dropshipping PRO">Dropshipping PRO</option>
+            <option value="Marca de Ropa Premium">Marca de Ropa Premium</option>
+            <option value="Tech Store / Electrónica">Tech Store / Electrónica</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-zinc-300 mb-1">Tu WhatsApp o Correo</label>
+          <input id="quote-contact-input" type="text" required placeholder="Ej. @tuusuario o correo" class="w-full px-3.5 py-2.5 rounded-xl bg-black border border-white/15 text-sm text-white">
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-white text-black font-bold text-xs uppercase tracking-wider cursor-pointer">
+          Enviar cotización ahora →
+        </button>
+      </form>
+
+      <div id="quote-success" class="hidden text-center py-6 space-y-3">
+        <div class="w-12 h-12 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto text-xl font-bold">✓</div>
+        <h4 class="text-lg font-bold">¡Redirigiendo a atención directa!</h4>
+        <p class="text-xs text-zinc-400">Tu solicitud está lista con todos los detalles de tu proyecto.</p>
+        <div class="flex flex-col gap-2 pt-1">
+          <a id="quote-whatsapp-link" href="https://wa.me/584146269759" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 rounded-xl bg-emerald-500 text-black text-xs font-extrabold uppercase tracking-wider">
+            Continuar al Chat Directo
+          </a>
+          <button type="button" onclick="closeQuoteModal()" class="w-full py-2 rounded-xl bg-white/10 text-white text-xs font-bold uppercase cursor-pointer">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT COMPLETO Y SIN ERRORES -->
+  <script>
+    const heroSlides = [
+      {
+        id: "modelo-vault",
+        brand: "VAULT",
+        niche: "Marcas de Lujo & Accesorios",
+        tag: "MINIMAL LUXURY STORE",
+        title: "VAULT",
+        subtitle: "Estética oscura y minimalista diseñada para marcas exclusivas con alto margen.",
+        metrics: "Ticket +45%",
+        idealFor: "Joyería, relojería, perfumería de autor y accesorios premium.",
+        highlights: [
+          "Modo oscuro cinematográfico con contraste editorial",
+          "Fotografía de producto a pantalla completa",
+          "Checkout expreso en 1 paso sin fricción"
+        ],
+        image: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=900&q=75"
+      },
+      {
+        id: "modelo-bravyx",
+        brand: "BRAVYX",
+        niche: "Ropa Deportiva & Streetwear",
+        tag: "YOUR ONLY RIVAL IS YOU",
+        title: "BRAVYX",
+        subtitle: "Tienda deportiva de alto rendimiento con selección rápida de tallas y drops.",
+        metrics: "Conversión +38%",
+        idealFor: "Marcas fitness, ropa urbana, calzado y colecciones limitadas.",
+        highlights: [
+          "Selector inteligente de tallas y disponibilidad",
+          "Bloques de lanzamientos con cuenta regresiva",
+          "Lookbook optimizado para tráfico móvil"
+        ],
+        image: "https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=900&q=75"
+      },
+      {
+        id: "modelo-vision",
+        brand: "VISION STUDIO",
+        niche: "Agencias & Audiovisual",
+        tag: "EDICIÓN PROFESIONAL",
+        title: "DAMOS VIDA A TUS IDEAS",
+        subtitle: "Portafolio inmersivo para creadores, productoras y servicios creativos.",
+        metrics: "Leads x3",
+        idealFor: "Editores de video, agencias de marketing y estudios creativos.",
+        highlights: [
+          "Vitrina de reels y casos de éxito",
+          "Embudo directo a agenda o cotización rápida",
+          "Prueba social con métricas de impacto"
+        ],
+        image: "https://images.unsplash.com/photo-1536240478700-b869070f9279?auto=format&fit=crop&w=900&q=75"
+      },
+      {
+        id: "modelo-connecting",
+        brand: "CONNECTING",
+        niche: "Empresas Tech & B2B",
+        tag: "GLOBAL NETWORK & TECH",
+        title: "CONNECTING THE WORLD",
+        subtitle: "Plataforma corporativa moderna con métricas globales y presencia institucional.",
+        metrics: "Autoridad B2B",
+        idealFor: "Startups tecnológicas, consultoras globales y software.",
+        highlights: [
+          "Arquitectura corporativa limpia y confiable",
+          "Tableros de estadísticas globales",
+          "Formularios inteligentes para clientes B2B"
+        ],
+        image: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=900&q=75"
+      },
+      {
+        id: "modelo-kingplus",
+        brand: "KINGPLUS",
+        niche: "Electrónica & Gadgets",
+        tag: "AUDIO & GADGETS",
+        title: "KINGPLUS PRO",
+        subtitle: "Experiencia visual de producto con enfoque en detalles técnicos y conversión.",
+        metrics: "Retención +62%",
+        idealFor: "Audífonos, smartwatches y accesorios tecnológicos.",
+        highlights: [
+          "Presentación tipo lanzamiento tecnológico",
+          "Comparativa visual de especificaciones",
+          "Packs y ventas cruzadas integradas"
+        ],
+        image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=75"
+      },
+      {
+        id: "modelo-reservas",
+        brand: "RESERVA PRO",
+        niche: "Restaurantes, Barberías & Citas",
+        tag: "BOOKING & AGENDA 24/7",
+        title: "SISTEMA DE RESERVAS",
+        subtitle: "Web con calendario interactivo para agendar mesas, turnos o servicios sin llamadas.",
+        metrics: "Citas +70%",
+        idealFor: "Restaurantes, barberías, clínicas, spas y salones.",
+        highlights: [
+          "Calendario de fechas y horarios en tiempo real",
+          "Confirmación automática por WhatsApp o correo",
+          "Gestión de servicios, duración y cupos"
+        ],
+        image: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=900&q=75"
+      }
+    ];
+
+    let heroIndex = 0;
+
+    function buildHeroCarousel() {
+      const stage = document.getElementById('hero-coverflow');
+      const dots = document.getElementById('hero-dots');
+      stage.innerHTML = `<div class="stage-floor"></div>` + heroSlides.map((slide, idx) => `
+        <div
+          id="hero-card-${idx}"
+          onclick="setHeroSlide(${idx})"
+          class="coverflow-item w-[210px] sm:w-[270px] md:w-[310px] h-[220px] sm:h-[290px] md:h-[325px] rounded-2xl overflow-hidden border border-white/20 shadow-[0_24px_60px_rgba(0,0,0,0.85)] cursor-pointer bg-[#121212]"
+        >
+          <img
+            src="${slide.image}"
+            onerror="this.src='https://placehold.co/600x700/18181b/ffffff?text=${encodeURIComponent(slide.brand)}'"
+            alt="${slide.title}"
+            loading="lazy"
+            class="w-full h-full object-cover"
+          >
+          <div class="absolute inset-0 bg-gradient-to-t from-black/95 via-black/35 to-black/15"></div>
+          <div class="absolute top-3 left-3 right-3 flex items-center justify-between">
+            <span class="px-2.5 py-1 rounded-full bg-black/70 border border-white/15 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-white">
+              ${slide.brand}
+            </span>
+            <span class="px-2 py-0.5 rounded-full bg-white text-black text-[9px] font-extrabold">
+              ${slide.metrics}
+            </span>
+          </div>
+          <div class="absolute bottom-3 left-3 right-3 text-center">
+            <span class="block text-[9px] font-bold uppercase tracking-[0.18em] text-zinc-300 mb-0.5">
+              ${slide.tag}
+            </span>
+            <h3 class="text-base sm:text-xl font-black uppercase tracking-tight text-white leading-tight mb-2">
+              ${slide.title}
+            </h3>
+            <div class="flex justify-center">
+              <button type="button" onclick="event.stopPropagation(); scrollToModel('${slide.id}')" class="text-[10px] font-bold uppercase tracking-wider px-3.5 py-1 rounded-full bg-white text-black cursor-pointer">
+                Ver modelo ↓
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      dots.innerHTML = heroSlides.map((_, idx) => `
+        <button
+          type="button"
+          id="hero-dot-${idx}"
+          onclick="setHeroSlide(${idx})"
+          aria-label="Slide ${idx + 1}"
+          class="h-2 rounded-full transition-all duration-300 cursor-pointer"
+        ></button>
+      `).join('');
+
+      updateHeroCarousel();
+    }
+
+    function updateHeroCarousel() {
+      const total = heroSlides.length;
+      const isMobile = window.innerWidth < 640;
+      const spreadX = isMobile ? 160 : 250;
+
+      heroSlides.forEach((_, idx) => {
+        const card = document.getElementById(`hero-card-${idx}`);
+        const dot = document.getElementById(`hero-dot-${idx}`);
+        let offset = idx - heroIndex;
+        if (offset > Math.floor(total / 2)) offset -= total;
+        if (offset < -Math.floor(total / 2)) offset += total;
+
+        const absOffset = Math.abs(offset);
+        if (absOffset === 0) {
+          card.style.transform = `translate3d(-50%, -50%, 60px) scale(1) rotateY(0deg)`;
+          card.style.opacity = '1';
+          card.style.zIndex = '30';
+          card.style.pointerEvents = 'auto';
+        } else if (absOffset === 1) {
+          const dir = offset > 0 ? 1 : -1;
+          card.style.transform = `translate3d(calc(-50% + ${dir * spreadX}px), -50%, -85px) scale(0.84) rotateY(${-dir * 46}deg)`;
+          card.style.opacity = '0.78';
+          card.style.zIndex = '20';
+          card.style.pointerEvents = 'auto';
+        } else if (absOffset === 2) {
+          const dir = offset > 0 ? 1 : -1;
+          card.style.transform = `translate3d(calc(-50% + ${dir * spreadX * 1.65}px), -50%, -210px) scale(0.68) rotateY(${-dir * 58}deg)`;
+          card.style.opacity = isMobile ? '0' : '0.4';
+          card.style.zIndex = '10';
+          card.style.pointerEvents = isMobile ? 'none' : 'auto';
+        } else {
+          card.style.transform = `translate3d(-50%, -50%, -320px) scale(0.5)`;
+          card.style.opacity = '0';
+          card.style.zIndex = '1';
+          card.style.pointerEvents = 'none';
+        }
+
+        if (idx === heroIndex) {
+          dot.className = 'h-2 w-7 rounded-full bg-white transition-all duration-300 cursor-pointer';
+        } else {
+          dot.className = 'h-2 w-2 rounded-full bg-white/30 transition-all duration-300 cursor-pointer';
+        }
+      });
+    }
+
+    function setHeroSlide(idx) {
+      heroIndex = (idx + heroSlides.length) % heroSlides.length;
+      updateHeroCarousel();
+    }
+
+    function changeHeroSlide(delta) {
+      setHeroSlide(heroIndex + delta);
+    }
+
+    function scrollToModel(modelId) {
+      const target = document.getElementById(modelId);
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function buildModelsBreakdown() {
+      const tabsContainer = document.getElementById('model-tabs');
+      const listContainer = document.getElementById('models-breakdown-list');
+
+      tabsContainer.innerHTML = heroSlides.map((slide, idx) => `
+        <button
+          type="button"
+          onclick="setHeroSlide(${idx}); scrollToModel('${slide.id}')"
+          class="px-3.5 py-2 rounded-full text-[11px] font-bold uppercase tracking-wider bg-white/5 hover:bg-white hover:text-black border border-white/15 text-zinc-200 transition cursor-pointer"
+        >
+          0${idx + 1} · ${slide.brand}
+        </button>
+      `).join('');
+
+      listContainer.innerHTML = heroSlides.map((slide, idx) => `
+        <article id="${slide.id}" class="scroll-mt-20 bg-[#111111] border border-white/10 rounded-3xl p-5 sm:p-8">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div class="lg:col-span-5">
+              <div class="relative rounded-2xl overflow-hidden border border-white/15 h-[200px] sm:h-[260px] bg-black">
+                <img
+                  src="${slide.image}"
+                  onerror="this.src='https://placehold.co/800x500/18181b/ffffff?text=${encodeURIComponent(slide.brand)}'"
+                  alt="${slide.brand}"
+                  loading="lazy"
+                  class="w-full h-full object-cover"
+                >
+                <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+                <div class="absolute top-3 left-3 right-3 flex items-center justify-between">
+                  <span class="px-2.5 py-1 rounded-full bg-black/75 border border-white/15 text-[10px] font-bold uppercase text-white">
+                    0${idx + 1} • ${slide.brand}
+                  </span>
+                  <span class="px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-[10px] font-bold text-emerald-300">
+                    ${slide.metrics}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-7 space-y-3">
+              <div class="text-xs font-bold uppercase tracking-widest text-zinc-400">
+                Nicho: <span class="text-white">${slide.niche}</span>
+              </div>
+              <h3 class="text-xl sm:text-3xl font-black text-white">Estilo ${slide.brand}</h3>
+              <p class="text-xs sm:text-sm text-zinc-400 leading-relaxed">
+                ${slide.subtitle} <strong class="text-zinc-200">Ideal para:</strong> ${slide.idealFor}
+              </p>
+              <ul class="space-y-1.5 pt-1">
+                ${slide.highlights.map(item => `
+                  <li class="flex items-start gap-2 text-xs sm:text-sm text-zinc-300">
+                    <span class="text-emerald-400 font-bold">✓</span>
+                    <span>${item}</span>
+                  </li>
+                `).join('')}
+              </ul>
+              <div class="pt-2 flex flex-wrap gap-2.5">
+                <button
+                  type="button"
+                  onclick="openQuoteModalWithModel('${slide.brand}')"
+                  class="btn-shimmer px-4 py-2.5 rounded-xl bg-white text-black text-xs font-extrabold uppercase tracking-wider active:scale-95 cursor-pointer"
+                >
+                  Cotizar estilo ${slide.brand} →
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    /* Segundo Carrusel 3D de Paquetes Web */
+    const packagesData = [
+      {
+        badge: "CORPORATIVO",
+        title: "Página Empresarial",
+        desc: "Imagen profesional real para transmitir autoridad y cerrar más clientes.",
+        features: [
+          "Imagen profesional de alto impacto",
+          "Optimización directa para anuncios y ventas",
+          "Velocidad de carga ultra rápida en móviles",
+          "Formulario de contacto y WhatsApp directo"
+        ],
+        image: "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=900&q=75"
+      },
+      {
+        badge: "BOOKING 24/7",
+        title: "Web de Reservas & Citas",
+        desc: "Sistema de agenda automatizado para restaurantes, clínicas, barberías y servicios.",
+        features: [
+          "Calendario interactivo de días y horarios",
+          "Confirmación instantánea por WhatsApp",
+          "Gestión de servicios y disponibilidad",
+          "Recordatorios automáticos para clientes"
+        ],
+        image: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=900&q=75"
+      },
+      {
+        badge: "E-COMMERCE",
+        title: "Dropshipping PRO",
+        desc: "Tienda lista para escalar productos ganadores con checkout optimizado.",
+        features: [
+          "Páginas de producto persuasivas",
+          "Reseñas verificadas y ofertas por cantidad",
+          "Pagos globales integrados en 1 clic",
+          "Estructura probada para campañas de tráfico"
+        ],
+        image: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=900&q=75"
+      },
+      {
+        badge: "MODA & STREETWEAR",
+        title: "Marca de Ropa Premium",
+        desc: "Estética editorial con guía de tallas, lookbook y lanzamientos exclusivos.",
+        features: [
+          "Selector visual de tallas y colores",
+          "Galería tipo editorial de alto contraste",
+          "Alertas de restock y drops limitados",
+          "Experiencia móvil ultra fluida"
+        ],
+        image: "https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=900&q=75"
+      },
+      {
+        badge: "TECNOLOGÍA",
+        title: "Tech Store / Electrónica",
+        desc: "Presentación estilo lanzamiento tecnológico para gadgets, audio y accesorios.",
+        features: [
+          "Fichas técnicas claras y visuales",
+          "Packs y ventas cruzadas inteligentes",
+          "Garantías y soporte visibles en pantalla",
+          "Diseño oscuro o claro de alto contraste"
+        ],
+        image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=75"
+      }
+    ];
+
+    let pkgIndex = 0;
+
+    function buildPackageCarousel() {
+      const stage = document.getElementById('pkg-coverflow');
+      stage.innerHTML = packagesData.map((pkg, idx) => `
+        <div
+          id="pkg-card-${idx}"
+          onclick="setPackageSlide(${idx})"
+          class="coverflow-item w-[210px] sm:w-[280px] md:w-[320px] h-[230px] sm:h-[310px] md:h-[340px] rounded-2xl overflow-hidden border border-black/15 shadow-2xl cursor-pointer bg-zinc-900"
+        >
+          <img
+            src="${pkg.image}"
+            onerror="this.src='https://placehold.co/600x700/18181b/ffffff?text=${encodeURIComponent(pkg.title)}'"
+            alt="${pkg.title}"
+            loading="lazy"
+            class="w-full h-full object-cover"
+          >
+          <div class="absolute inset-0 bg-gradient-to-t from-black/95 via-black/35 to-transparent"></div>
+          <div class="absolute top-3 left-3">
+            <span class="px-2.5 py-1 rounded-full bg-white text-black text-[9px] font-extrabold uppercase tracking-wider">
+              ${pkg.badge}
+            </span>
+          </div>
+          <div class="absolute bottom-4 left-4 right-4 text-white">
+            <h3 class="text-base sm:text-xl font-black leading-tight">${pkg.title}</h3>
+            <p class="text-[11px] text-zinc-300 mt-1 line-clamp-2">${pkg.desc}</p>
+          </div>
+        </div>
+      `).join('');
+
+      updatePackageCarousel();
+    }
+
+    function updatePackageCarousel() {
+      const total = packagesData.length;
+      const isMobile = window.innerWidth < 640;
+      const spreadX = isMobile ? 160 : 250;
+
+      packagesData.forEach((_, idx) => {
+        const card = document.getElementById(`pkg-card-${idx}`);
+        let offset = idx - pkgIndex;
+        if (offset > Math.floor(total / 2)) offset -= total;
+        if (offset < -Math.floor(total / 2)) offset += total;
+
+        const absOffset = Math.abs(offset);
+        if (absOffset === 0) {
+          card.style.transform = `translate3d(-50%, -50%, 60px) scale(1) rotateY(0deg)`;
+          card.style.opacity = '1';
+          card.style.zIndex = '30';
+          card.style.pointerEvents = 'auto';
+        } else if (absOffset === 1) {
+          const dir = offset > 0 ? 1 : -1;
+          card.style.transform = `translate3d(calc(-50% + ${dir * spreadX}px), -50%, -85px) scale(0.84) rotateY(${-dir * 46}deg)`;
+          card.style.opacity = '0.75';
+          card.style.zIndex = '20';
+          card.style.pointerEvents = 'auto';
+        } else if (absOffset === 2) {
+          const dir = offset > 0 ? 1 : -1;
+          card.style.transform = `translate3d(calc(-50% + ${dir * spreadX * 1.65}px), -50%, -210px) scale(0.68) rotateY(${-dir * 58}deg)`;
+          card.style.opacity = isMobile ? '0' : '0.35';
+          card.style.zIndex = '10';
+          card.style.pointerEvents = isMobile ? 'none' : 'auto';
+        } else {
+          card.style.transform = `translate3d(-50%, -50%, -320px) scale(0.5)`;
+          card.style.opacity = '0';
+          card.style.zIndex = '1';
+          card.style.pointerEvents = 'none';
+        }
+      });
+
+      const active = packagesData[pkgIndex];
+      document.getElementById('pkg-badge').textContent = active.badge;
+      document.getElementById('pkg-counter').textContent = `${pkgIndex + 1} / ${total}`;
+      document.getElementById('pkg-title').textContent = active.title;
+      document.getElementById('pkg-desc').textContent = active.desc;
+      document.getElementById('pkg-features').innerHTML = active.features.map(f => `
+        <li class="flex items-center gap-2">
+          <span class="text-emerald-600 font-bold">✓</span>
+          <span>${f}</span>
+        </li>
+      `).join('');
+    }
+
+    function setPackageSlide(idx) {
+      pkgIndex = (idx + packagesData.length) % packagesData.length;
+      updatePackageCarousel();
+    }
+
+    function changePackage(delta) {
+      setPackageSlide(pkgIndex + delta);
+    }
+
+    /* Módulo de Reservas */
+    let selectedBookingType = 'Consultoría Web (30 min)';
+    let selectedBookingDay = 'Mañana';
+    let selectedBookingSlot = '10:00 AM';
+
+    function initBookingModule() {
+      const daysContainer = document.getElementById('booking-days');
+      const slotsContainer = document.getElementById('booking-slots');
+      const dayNames = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+      const days = [];
+
+      for (let i = 1; i <= 5; i++) {
+        const d = new Date();
+        d.setDate(d.getDate() + i);
+        const label = i === 1 ? 'Mañana' : `${dayNames[d.getDay()]} ${d.getDate()}`;
+        days.push(label);
+      }
+
+      selectedBookingDay = days[0];
+      daysContainer.innerHTML = days.map((day, idx) => `
+        <button
+          type="button"
+          onclick="selectBookingDay(this, '${day}')"
+          class="booking-day-btn py-2.5 px-2 rounded-xl border text-xs font-bold transition cursor-pointer ${idx === 0 ? 'border-white bg-white text-black' : 'border-white/15 bg-black/60 text-zinc-300'}"
+        >
+          ${day}
+        </button>
+      `).join('');
+
+      const slots = ['09:00 AM', '10:00 AM', '11:30 AM', '02:00 PM', '03:30 PM', '05:00 PM'];
+      selectedBookingSlot = slots[1];
+      slotsContainer.innerHTML = slots.map((slot, idx) => `
+        <button
+          type="button"
+          onclick="selectBookingSlot(this, '${slot}')"
+          class="booking-slot-btn py-2 px-2 rounded-xl border text-xs font-bold transition cursor-pointer ${idx === 1 ? 'border-white bg-white text-black' : 'border-white/15 bg-black/60 text-zinc-300'}"
+        >
+          ${slot}
+        </button>
+      `).join('');
+
+      updateBookingSummary();
+    }
+
+    function selectBookingType(btn, label) {
+      selectedBookingType = label;
+      document.querySelectorAll('.booking-type-btn').forEach(b => {
+        b.className = 'booking-type-btn p-3 rounded-xl border border-white/15 bg-black/60 text-zinc-300 text-left transition cursor-pointer';
+      });
+      btn.className = 'booking-type-btn p-3 rounded-xl border border-white bg-white text-black text-left transition cursor-pointer';
+      updateBookingSummary();
+    }
+
+    function selectBookingDay(btn, day) {
+      selectedBookingDay = day;
+      document.querySelectorAll('.booking-day-btn').forEach(b => {
+        b.className = 'booking-day-btn py-2.5 px-2 rounded-xl border border-white/15 bg-black/60 text-zinc-300 text-xs font-bold transition cursor-pointer';
+      });
+      btn.className = 'booking-day-btn py-2.5 px-2 rounded-xl border border-white bg-white text-black text-xs font-bold transition cursor-pointer';
+      updateBookingSummary();
+    }
+
+    function selectBookingSlot(btn, slot) {
+      selectedBookingSlot = slot;
+      document.querySelectorAll('.booking-slot-btn').forEach(b => {
+        b.className = 'booking-slot-btn py-2 px-2 rounded-xl border border-white/15 bg-black/60 text-zinc-300 text-xs font-bold transition cursor-pointer';
+      });
+      btn.className = 'booking-slot-btn py-2 px-2 rounded-xl border border-white bg-white text-black text-xs font-bold transition cursor-pointer';
+      updateBookingSummary();
+    }
+
+    function updateBookingSummary() {
+      document.getElementById('booking-summary-text').textContent =
+        `${selectedBookingType} • ${selectedBookingDay} • ${selectedBookingSlot}`;
+    }
+
+    function submitBooking(event) {
+      event.preventDefault();
+      const name = document.getElementById('booking-name').value.trim();
+      const contact = document.getElementById('booking-contact').value.trim();
+      const note = document.getElementById('booking-note').value.trim();
+      const msg = encodeURIComponent(
+        `Hola FOCUS, quiero confirmar mi reserva:\n• Nombre: ${name}\n• Sesión: ${selectedBookingType}\n• Fecha: ${selectedBookingDay}\n• Hora: ${selectedBookingSlot}\n• Contacto: ${contact}${note ? `\n• Nota: ${note}` : ''}`
+      );
+      const waUrl = `https://wa.me/584146269759?text=${msg}`;
+      document.getElementById('booking-whatsapp-link').href = waUrl;
+      document.getElementById('booking-form').classList.add('hidden');
+      document.getElementById('booking-confirmed').classList.remove('hidden');
+      document.getElementById('booking-confirmed-details').textContent =
+        `${name}, agendamos tu ${selectedBookingType} para ${selectedBookingDay} a las ${selectedBookingSlot}.`;
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+    }
+
+    function resetBookingForm() {
+      document.getElementById('booking-form').reset();
+      document.getElementById('booking-confirmed').classList.add('hidden');
+      document.getElementById('booking-form').classList.remove('hidden');
+    }
+
+    /* Deslizamiento táctil para móvil */
+    function attachSwipe(elementId, onPrev, onNext) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      let startX = 0;
+      el.addEventListener('touchstart', (e) => {
+        startX = e.changedTouches[0].clientX;
+      }, { passive: true });
+      el.addEventListener('touchend', (e) => {
+        const diff = e.changedTouches[0].clientX - startX;
+        if (Math.abs(diff) > 35) {
+          if (diff < 0) onNext();
+          else onPrev();
+        }
+      }, { passive: true });
+    }
+
+    /* Modal de cotización */
+    function openQuoteModal() {
+      const modal = document.getElementById('quote-modal');
+      document.getElementById('quote-form').classList.remove('hidden');
+      document.getElementById('quote-success').classList.add('hidden');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function openQuoteModalWithModel(modelName) {
+      openQuoteModal();
+      const select = document.getElementById('modal-pkg-select');
+      const optExists = Array.from(select.options).some(o => o.value === `Estilo ${modelName}`);
+      if (!optExists) {
+        const opt = document.createElement('option');
+        opt.value = `Estilo ${modelName}`;
+        opt.textContent = `Estilo ${modelName}`;
+        select.prepend(opt);
+      }
+      select.value = `Estilo ${modelName}`;
+    }
+
+    function closeQuoteModal() {
+      const modal = document.getElementById('quote-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function submitQuote(event) {
+      event.preventDefault();
+      const brand = document.getElementById('quote-brand-input').value.trim();
+      const pkg = document.getElementById('modal-pkg-select').value;
+      const contact = document.getElementById('quote-contact-input').value.trim();
+      const msg = encodeURIComponent(
+        `Hola FOCUS, quiero cotizar mi página web:\n• Marca: ${brand}\n• Modelo/Paquete: ${pkg}\n• Mi contacto: ${contact}`
+      );
+      const waUrl = `https://wa.me/584146269759?text=${msg}`;
+      document.getElementById('quote-whatsapp-link').href = waUrl;
+      document.getElementById('quote-form').classList.add('hidden');
+      document.getElementById('quote-success').classList.remove('hidden');
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+    }
+
+    window.addEventListener('resize', () => {
+      updateHeroCarousel();
+      updatePackageCarousel();
+    });
+
+    // Inicialización inmediata
+    buildHeroCarousel();
+    buildModelsBreakdown();
+    buildPackageCarousel();
+    initBookingModule();
+    attachSwipe('hero-coverflow', () => changeHeroSlide(-1), () => changeHeroSlide(1));
+    attachSwipe('pkg-coverflow', () => changePackage(-1), () => changePackage(1));
+  </script>
+</body>
+</html>
